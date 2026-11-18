@@ -30,7 +30,7 @@ export interface RecordingBatchContext {
   };
   readonly consent: {
     readonly noticeVersion: string;
-    readonly action: 'start-insurance';
+    readonly action: string;
     readonly grantedAt: string;
   };
   readonly traceId: string;
@@ -227,8 +227,10 @@ export class RecordingBatcher {
       this.timer = undefined;
       try {
         await this.flush('interval');
-      } catch (_error) {
-        return;
+      } catch (error) {
+        // 记录封批失败原因，避免静默失败导致数据长期积压且无法排查
+        console.error('[DataInsights] 批次封载失败', error);
+        this.ensureTimer();
       }
     }, this.flushIntervalMs);
   }

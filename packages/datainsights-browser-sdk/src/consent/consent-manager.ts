@@ -14,7 +14,10 @@ export class ConsentManager {
   grant(evidence: ConsentEvidence): SDKResult {
     if (
       !evidence ||
-      evidence.action !== 'start-insurance' ||
+      // action 为客户域字符串（默认 start-recording），非平台枚举
+      typeof evidence.action !== 'string' ||
+      evidence.action.trim().length === 0 ||
+      evidence.action.length > 128 ||
       typeof evidence.noticeVersion !== 'string' ||
       evidence.noticeVersion.trim().length === 0 ||
       (evidence.grantedAt !== undefined &&

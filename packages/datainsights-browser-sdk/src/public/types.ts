@@ -75,6 +75,8 @@ export interface ResolvedApplicationConfig {
   readonly enabled: true;
   readonly configVersion: string;
   readonly collectorUrls: readonly [string, ...string[]];
+  /** 授权动作标识（服务端/管理端按应用配置下发；默认 start-recording） */
+  readonly consentAction?: string;
   readonly uploadToken: string;
   readonly expiresAt: string;
 }
@@ -89,9 +91,17 @@ export interface RemoteConfigResolverOptions {
 
 export interface DataInsightsBootstrapOptions {
   readonly appKey: string;
-  readonly consent: {
+  /** 显式信任的 SDK 配置源（本地模拟投产域名 http 场景由集成方声明） */
+  readonly configOrigin?: string;
+  /**
+   * 录制授权：声明则走显式确认模式（点击 startSelector 命中的元素后开始录制）；
+   * 省略则走默示同意模式（脚本就绪即自动开始录制）。
+   */
+  readonly consent?: {
     readonly startSelector: string;
     readonly noticeVersion: string;
+    /** 授权动作标识（客户域字符串，非平台枚举）；默认由服务端配置下发 */
+    readonly action?: string;
   };
   readonly resolveUserId?: () =>
     | string
@@ -106,7 +116,8 @@ export interface DataInsightsBootstrapOptions {
 
 export interface ConsentEvidence {
   noticeVersion: string;
-  action: 'start-insurance';
+  /** 授权动作标识（客户域字符串，非平台枚举）；默认 start-recording */
+  action: string;
   grantedAt?: string;
 }
 

@@ -84,8 +84,8 @@ function equivalentBootstrap(
 ): boolean {
   return (
     left.appKey === right.appKey &&
-    left.consent.startSelector === right.consent.startSelector &&
-    left.consent.noticeVersion === right.consent.noticeVersion &&
+    left.consent?.startSelector === right.consent?.startSelector &&
+    left.consent?.noticeVersion === right.consent?.noticeVersion &&
     left.resolveUserId === right.resolveUserId &&
     left.onDeliveryStateChange === right.onDeliveryStateChange &&
     left.debug === right.debug &&

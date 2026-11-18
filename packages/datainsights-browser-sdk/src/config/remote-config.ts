@@ -6,6 +6,7 @@ import type {
 import { resolveConfigOrigin } from './app-key';
 
 const CONFIG_KEYS = new Set([
+  'consentAction',
   'appKey',
   'enabled',
   'configVersion',
@@ -28,13 +29,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isTrustedCollectorUrl(value: unknown): value is string {
+function isTrustedCollectorUrl(value: unknown, allowHttp: boolean): value is string {
   if (typeof value !== 'string' || value.length > 2048) return false;
   try {
     const url = new URL(value);
-    const localHttp =
-      url.protocol === 'http:' &&
-      (url.hostname === '127.0.0.1' || url.hostname === 'localhost');
+    // http 仅在两种情形放行：①localhost/127.0.0.1 ②配置来自显式信任源（私有部署/本地模拟）
+    const httpAllowed =
+      allowHttp || url.hostname === '127.0.0.1' || url.hostname === 'localhost';
+    const localHttp = url.protocol === 'http:' && httpAllowed;
     return (
       (url.protocol === 'https:' || localHttp) &&
       !url.username &&
@@ -50,11 +52,11 @@ function isTrustedCollectorUrl(value: unknown): value is string {
 function normalizeTrustedOrigin(value: string): string | undefined {
   try {
     const url = new URL(value);
-    const localHttp =
-      url.protocol === 'http:' &&
-      (url.hostname === '127.0.0.1' || url.hostname === 'localhost');
+    // 显式声明的 trustedConfigOrigin 允许 http（本地模拟投产域名场景）；
+    // 非显式来源（appKey 公网路由）仍由调用方保证 https。
+    const explicitHttp = url.protocol === 'http:';
     if (
-      (url.protocol !== 'https:' && !localHttp) ||
+      (url.protocol !== 'https:' && !explicitHttp) ||
       url.username ||
       url.password ||
       url.pathname !== '/' ||
@@ -73,6 +75,7 @@ function validateRemoteConfig(
   appKey: string,
   value: unknown,
   now: number,
+  allowHttpCollectors = false,
 ): SDKResult<Readonly<ResolvedApplicationConfig>> {
   if (
     !isRecord(value) ||
@@ -102,7 +105,7 @@ function validateRemoteConfig(
     !Array.isArray(collectors) ||
     collectors.length === 0 ||
     collectors.length > 3 ||
-    !collectors.every(isTrustedCollectorUrl) ||
+    !collectors.every((value) => isTrustedCollectorUrl(value, allowHttpCollectors)) ||
     new Set(collectors).size !== collectors.length ||
     typeof value.uploadToken !== 'string' ||
     value.uploadToken.length === 0 ||
@@ -113,6 +116,15 @@ function validateRemoteConfig(
     return invalidConfig();
   }
 
+  const consentAction = value.consentAction;
+  if (
+    consentAction !== undefined &&
+    (typeof consentAction !== 'string' ||
+      consentAction.trim().length === 0 ||
+      consentAction.length > 128)
+  ) {
+    return invalidConfig();
+  }
   return {
     ok: true,
     value: Object.freeze({
@@ -125,6 +137,7 @@ function validateRemoteConfig(
       ],
       uploadToken: value.uploadToken,
       expiresAt: value.expiresAt as string,
+      ...(consentAction !== undefined ? { consentAction } : {}),
     }),
   };
 }
@@ -133,11 +146,15 @@ export async function resolveRemoteConfig(
   appKey: string,
   options: RemoteConfigResolverOptions = {},
 ): Promise<SDKResult<Readonly<ResolvedApplicationConfig>>> {
-  const routeOrigin = resolveConfigOrigin(appKey);
-  if (!routeOrigin.ok) return routeOrigin;
-  const configuredOrigin = options.trustedConfigOrigin
+  // 显式信任源优先（本地模拟投产域名场景）：跳过 appKey 公网路由解析，
+  // 直接由集成方声明的 config origin 决定配置拉取地址。
+  const explicitOrigin = options.trustedConfigOrigin
     ? normalizeTrustedOrigin(options.trustedConfigOrigin)
-    : routeOrigin.value;
+    : undefined;
+  const configuredOrigin = explicitOrigin ?? (() => {
+    const routeOrigin = resolveConfigOrigin(appKey);
+    return routeOrigin.ok ? routeOrigin.value : undefined;
+  })();
   if (!configuredOrigin) {
     return {
       ok: false,
@@ -183,6 +200,7 @@ export async function resolveRemoteConfig(
       appKey,
       await response.json(),
       options.now?.() ?? Date.now(),
+      explicitOrigin !== undefined,
     );
   } catch (_error) {
     return {

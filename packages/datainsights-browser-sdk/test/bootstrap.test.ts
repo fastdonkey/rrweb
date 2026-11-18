@@ -110,7 +110,7 @@ describe('simplified bootstrap', () => {
 
     expect(fixture.grant).toHaveBeenCalledWith({
       noticeVersion: 'insurance-notice-v1',
-      action: 'start-insurance',
+      action: 'start-recording',
     });
     expect(fixture.start).toHaveBeenCalledWith({ userId: 'policy-user-1' });
   });
