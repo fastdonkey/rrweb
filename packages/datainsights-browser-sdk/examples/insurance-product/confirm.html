@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>投保确认 - 众安保险本地测试</title>
+<style>
+  body { margin:0; font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:#f5f7fa; color:#1f2329; }
+  .wrap { max-width:720px; margin:40px auto; padding:32px; background:#fff; border-radius:12px; box-shadow:0 2px 12px rgba(0,0,0,.08); }
+  h1 { font-size:22px; margin:0 0 8px; }
+  .step { color:#8a919f; font-size:13px; margin-bottom:24px; }
+  .card { border:1px solid #e5e6eb; border-radius:8px; padding:20px; margin-bottom:16px; }
+  .card h2 { font-size:16px; margin:0 0 12px; color:#0052d9; }
+  dl { margin:0; display:grid; grid-template-columns:96px 1fr; row-gap:10px; font-size:14px; }
+  dt { color:#4e5969; } dd { margin:0; font-weight:600; }
+  #di-user-id { color:#0052d9; }
+  button { width:100%; padding:14px; font-size:16px; font-weight:600; color:#fff; background:#0052d9;
+           border:0; border-radius:8px; cursor:pointer; }
+  button:disabled { background:#94bfff; }
+  .ok { color:#00b42a; font-weight:600; margin-top:12px; display:none; }
+  .back { display:inline-block; margin-top:16px; color:#4e5969; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="step">投保流程 · 第 2 步 / 共 2 步</div>
+  <h1>投保信息确认</h1>
+  <p class="step">本页面继续记录操作过程，用于销售可回溯（DataInsights 本地测试镜像）。</p>
+
+  <div class="card">
+    <h2>投保人信息确认</h2>
+    <dl>
+      <dt>业务用户</dt>
+      <dd id="di-user-id">-</dd>
+      <dt>投保险种</dt>
+      <dd>百万守护综合意外险</dd>
+      <dt>保障期限</dt>
+      <dd>1 年</dd>
+      <dt>保费</dt>
+      <dd>¥299.00</dd>
+    </dl>
+  </div>
+
+  <button id="submit-order" type="button">确认投保</button>
+  <p class="ok" id="submit-ok">✓ 投保提交成功（本地演示）——您可以关闭页面，随后在管理端查看录制记录。</p>
+  <a class="back" href="/insurance/index.html">← 返回上一步</a>
+</div>
+
+<!-- 与首页相同的一段式接入；未声明 data-consent-selector → 默示同意模式：
+     用户已在首页同意过，本页自动继续录制（同一 trace，新 recording） -->
+<script src="/sdk/datainsights-browser-sdk.js"></script>
+<script>
+  // 从 URL 读取业务身份（首页跳转时携带），供 data-user-id-selector 解析
+  var uid = new URLSearchParams(location.search).get('uid') || 'local-insurance-user-001';
+  document.getElementById('di-user-id').textContent = uid;
+  document.getElementById('submit-order').addEventListener('click', function () {
+    this.disabled = true;
+    document.getElementById('submit-ok').style.display = 'block';
+  });
+</script>
+</body>
+</html>

@@ -363,5 +363,8 @@
     },
     resolveUserId: () => 'local-insurance-user-001',
   });
+  // 跨页面演示：跳转确认页时携带业务身份（与 resolveUserId 同值，保证两页 identity 一致）
+  var gotoEl = document.getElementById('goto-confirm');
+  if (gotoEl) gotoEl.href = '/insurance/confirm.html?uid=' + encodeURIComponent('local-insurance-user-001');
   window.__INSURANCE_APP_READY__ = true;
 })();
