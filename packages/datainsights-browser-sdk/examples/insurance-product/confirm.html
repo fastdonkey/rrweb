@@ -32,6 +32,10 @@
     <dl>
       <dt>业务用户</dt>
       <dd id="di-user-id">-</dd>
+      <dt>投保人姓名</dt>
+      <dd id="confirm-name">-</dd>
+      <dt>手机号码</dt>
+      <dd id="confirm-phone">-</dd>
       <dt>投保险种</dt>
       <dd>百万守护综合意外险</dd>
       <dt>保障期限</dt>
@@ -53,6 +57,9 @@
   // 从 URL 读取业务身份（首页跳转时携带），供 data-user-id-selector 解析
   var uid = new URLSearchParams(location.search).get('uid') || 'local-insurance-user-001';
   document.getElementById('di-user-id').textContent = uid;
+  var q = new URLSearchParams(location.search);
+  document.getElementById('confirm-name').textContent = q.get('name') || '（未填写）';
+  document.getElementById('confirm-phone').textContent = q.get('phone') || '（未填写）';
   document.getElementById('submit-order').addEventListener('click', function () {
     this.disabled = true;
     document.getElementById('submit-ok').style.display = 'block';

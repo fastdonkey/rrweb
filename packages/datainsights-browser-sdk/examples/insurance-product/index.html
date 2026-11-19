@@ -10,7 +10,15 @@
     <title>众民保（40-59岁版）｜DataInsights 本地测试镜像</title>
     <link rel="stylesheet" href="/insurance/styles.css" />
     <link rel="stylesheet" href="/insurance/interaction-lab.css" />
-  </head>
+  <style>
+  .applicant-info__hint { color:#86909c; font-size:13px; margin:0 0 16px; }
+  .applicant-info__grid { display:grid; grid-template-columns:1fr 1fr; gap:14px 18px; }
+  .applicant-info__grid label { display:flex; flex-direction:column; gap:6px; font-size:13px; color:#4e5969; }
+  .applicant-info__grid input { padding:10px 12px; border:1px solid #dcdfe6; border-radius:6px; font-size:14px; }
+  .applicant-info__grid input:focus { outline:none; border-color:#0052d9; }
+  @media (max-width:640px){ .applicant-info__grid { grid-template-columns:1fr; } }
+</style>
+</head>
   <body>
     <div class="mobile-page">
       <header class="topbar">
@@ -121,6 +129,16 @@
           </button>
         </nav>
 
+                <section class="card applicant-info" id="applicant-info">
+          <h2 id="applicant-info-title">填写投保人基本信息</h2>
+          <p class="applicant-info__hint">信息仅用于本地投保流程演示，将随操作过程一并记录（销售可回溯）。</p>
+          <div class="applicant-info__grid">
+            <label>投保人姓名<input id="applicant-name" type="text" placeholder="请输入姓名" autocomplete="off"></label>
+            <label>手机号码<input id="applicant-phone" type="tel" placeholder="请输入手机号" autocomplete="off"></label>
+            <label>证件号码<input id="applicant-id" type="text" placeholder="请输入身份证号" autocomplete="off"></label>
+            <label>电子邮箱<input id="applicant-email" type="email" placeholder="选填" autocomplete="off"></label>
+          </div>
+        </section>
         <section class="price-card">
           <div>
             <span>¥</span><strong id="hero-price">9.17</strong

@@ -365,7 +365,10 @@
   });
   // 业务流程：立即投保 = 进入确认投保页（无需单独确认按钮）；跨页携带业务身份
   var goConfirm = function () {
-    location.href = '/insurance/confirm.html?uid=' + encodeURIComponent('local-insurance-user-001');
+    var val = function (id) { var el = document.getElementById(id); return el ? el.value : ''; };
+    location.href = '/insurance/confirm.html?uid=' + encodeURIComponent('local-insurance-user-001')
+      + '&name=' + encodeURIComponent(val('applicant-name'))
+      + '&phone=' + encodeURIComponent(val('applicant-phone'));
   };
   ['hero-apply', 'start-insurance', 'goto-confirm'].forEach(function (id) {
     var el = document.getElementById(id);
