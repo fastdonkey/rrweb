@@ -363,6 +363,14 @@
     },
     resolveUserId: () => 'local-insurance-user-001',
   });
+  // 业务流程：立即投保 = 进入确认投保页（无需单独确认按钮）；跨页携带业务身份
+  var goConfirm = function () {
+    location.href = '/insurance/confirm.html?uid=' + encodeURIComponent('local-insurance-user-001');
+  };
+  ['hero-apply', 'start-insurance', 'goto-confirm'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('click', goConfirm);
+  });
   // 跨页面演示：跳转确认页时携带业务身份（与 resolveUserId 同值，保证两页 identity 一致）
   var gotoEl = document.getElementById('goto-confirm');
   if (gotoEl) gotoEl.href = '/insurance/confirm.html?uid=' + encodeURIComponent('local-insurance-user-001');
