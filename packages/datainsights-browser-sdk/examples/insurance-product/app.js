@@ -366,9 +366,25 @@
   // 业务流程：立即投保 = 进入确认投保页（无需单独确认按钮）；跨页携带业务身份
   var goConfirm = function () {
     var val = function (id) { var el = document.getElementById(id); return el ? el.value : ''; };
-    location.href = '/insurance/confirm.html?uid=' + encodeURIComponent('local-insurance-user-001')
-      + '&name=' + encodeURIComponent(val('applicant-name'))
-      + '&phone=' + encodeURIComponent(val('applicant-phone'));
+    var text = function (id) { var el = document.getElementById(id); return el && el.selectedOptions[0] ? el.selectedOptions[0].textContent.trim() : ''; };
+    var social = document.querySelector('input[name="socialSecurity"]:checked');
+    var plan = plans[selectedPlan] || plans.basic;
+    // 确认页的投保信息必须回显用户实际填写的内容，字段 id 与 #policy-form 保持一致
+    var query = new URLSearchParams({
+      uid: 'local-insurance-user-001',
+      plan: selectedPlan,
+      planLabel: plan.label,
+      price: plan.price,
+      name: val('policy-holder-name'),
+      phone: val('policy-holder-phone'),
+      idNumber: val('policy-holder-id'),
+      birthday: val('policy-holder-birthday'),
+      relation: text('insured-relation'),
+      socialSecurity: social ? (social.value === 'yes' ? '有社保' : '无社保') : '',
+      amount: val('insured-amount'),
+      paymentFrequency: text('payment-frequency')
+    });
+    location.href = '/insurance/confirm.html?' + query.toString();
   };
   ['hero-apply', 'start-insurance', 'goto-confirm'].forEach(function (id) {
     var el = document.getElementById(id);

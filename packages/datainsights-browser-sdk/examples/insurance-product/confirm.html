@@ -36,12 +36,26 @@
       <dd id="confirm-name">-</dd>
       <dt>手机号码</dt>
       <dd id="confirm-phone">-</dd>
+      <dt>证件号码</dt>
+      <dd id="confirm-id">-</dd>
+      <dt>出生日期</dt>
+      <dd id="confirm-birthday">-</dd>
+      <dt>为谁投保</dt>
+      <dd id="confirm-relation">-</dd>
+      <dt>是否有社保</dt>
+      <dd id="confirm-social">-</dd>
+      <dt>保额</dt>
+      <dd id="confirm-amount">-</dd>
+      <dt>缴费方式</dt>
+      <dd id="confirm-frequency">-</dd>
       <dt>投保险种</dt>
-      <dd>百万守护综合意外险</dd>
+      <dd>众民保普惠百万医疗险</dd>
+      <dt>投保版本</dt>
+      <dd id="confirm-plan">-</dd>
       <dt>保障期限</dt>
       <dd>1 年</dd>
       <dt>保费</dt>
-      <dd>¥299.00</dd>
+      <dd id="confirm-price">-</dd>
     </dl>
   </div>
 
@@ -54,12 +68,25 @@
      用户已在首页同意过，本页自动继续录制（同一 trace，新 recording） -->
 <script src="/sdk/datainsights-browser-sdk.js"></script>
 <script>
-  // 从 URL 读取业务身份（首页跳转时携带），供 data-user-id-selector 解析
-  var uid = new URLSearchParams(location.search).get('uid') || 'local-insurance-user-001';
-  document.getElementById('di-user-id').textContent = uid;
+  // 从 URL 读取业务身份与投保信息（首页跳转时携带），供 data-user-id-selector 与确认信息解析
   var q = new URLSearchParams(location.search);
-  document.getElementById('confirm-name').textContent = q.get('name') || '（未填写）';
-  document.getElementById('confirm-phone').textContent = q.get('phone') || '（未填写）';
+  var uid = q.get('uid') || 'local-insurance-user-001';
+  document.getElementById('di-user-id').textContent = uid;
+  var unfilled = '（未填写）';
+  var show = function (id, key, fallback) {
+    var value = q.get(key);
+    document.getElementById(id).textContent = value && value.trim() ? value : fallback;
+  };
+  show('confirm-name', 'name', unfilled);
+  show('confirm-phone', 'phone', unfilled);
+  show('confirm-id', 'idNumber', unfilled);
+  show('confirm-birthday', 'birthday', unfilled);
+  show('confirm-relation', 'relation', unfilled);
+  show('confirm-social', 'socialSecurity', unfilled);
+  show('confirm-amount', 'amount', unfilled);
+  show('confirm-frequency', 'paymentFrequency', unfilled);
+  show('confirm-plan', 'planLabel', '惠选版');
+  document.getElementById('confirm-price').textContent = '¥' + (q.get('price') || '9.17') + ' 起/月';
   document.getElementById('submit-order').addEventListener('click', function () {
     this.disabled = true;
     document.getElementById('submit-ok').style.display = 'block';
