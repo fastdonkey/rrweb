@@ -23,6 +23,7 @@ async function createBatch(value: string) {
       sessionId: 'session-codec',
       recordingId: 'recording-codec',
       segmentId: 'segment-codec',
+      recordingStartedAt: '2026-10-27T00:00:01.000Z',
     },
     {
       createBatchId: () => 'batch-codec',

@@ -77,6 +77,7 @@ export class SessionManager {
       sessionId: this.session.sessionId,
       recordingId: generateUuid(),
       segmentId: generateUuid(),
+      startedAt: new Date(timestamp).toISOString(),
     };
   }
 

@@ -131,6 +131,8 @@ export interface RecordingContext {
   sessionId: string;
   recordingId: string;
   segmentId: string;
+  /** 录制真正开始的时间（ISO-8601 UTC），per recording，不随 segment 轮换变化。 */
+  startedAt: string;
 }
 
 export type StopReason =

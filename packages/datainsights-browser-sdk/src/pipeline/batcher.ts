@@ -37,6 +37,8 @@ export interface RecordingBatchContext {
   readonly sessionId: string;
   readonly recordingId: string;
   readonly segmentId: string;
+  /** 录制开始时间（ISO-8601 UTC），per recording，所有 batch 携带同值。 */
+  readonly recordingStartedAt: string;
 }
 
 export interface RecordingBatchV1 extends RecordingBatchContext {

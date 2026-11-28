@@ -34,9 +34,11 @@ function createFixture() {
     ok: true,
     value: {
       identityType: 'host' as const,
+      traceId: 'trace-1',
       sessionId: 'session-1',
       recordingId: 'recording-1',
       segmentId: 'segment-1',
+      startedAt: '2026-11-25T00:00:00.000Z',
     },
   }));
   const client = {
@@ -201,9 +203,11 @@ describe('simplified bootstrap', () => {
               ok: true,
               value: {
                 identityType: 'anonymous',
+                traceId: 'trace-1',
                 sessionId: 'session-1',
                 recordingId: 'recording-1',
                 segmentId: 'segment-1',
+                startedAt: '2026-11-25T00:00:00.000Z',
               },
             });
         }),

@@ -133,6 +133,7 @@ export function createClient(): DataInsightsClient {
     ) {
       return undefined;
     }
+    const implicitConsent = consent.noticeVersion === 'di-consent-implicit-v1';
     return {
       ...BUILD_INFO,
       appKey: options.appKey,
@@ -140,12 +141,16 @@ export function createClient(): DataInsightsClient {
       consent: {
         noticeVersion: consent.noticeVersion,
         action: consent.action,
-        grantedAt: consent.grantedAt,
+        // 无显式授权动作时，授权时间必须等于录制开始时间（design §0.1）
+        grantedAt: implicitConsent
+          ? recordingContext.startedAt
+          : consent.grantedAt,
       },
       traceId: recordingContext.traceId,
       sessionId: recordingContext.sessionId,
       recordingId: recordingContext.recordingId,
       segmentId: recordingContext.segmentId,
+      recordingStartedAt: recordingContext.startedAt,
     };
   }
 

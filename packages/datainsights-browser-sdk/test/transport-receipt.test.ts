@@ -36,6 +36,7 @@ const batch: RecordingBatchV1 = {
   sessionId: 'session-1',
   recordingId: 'recording-1',
   segmentId: 'segment-1',
+  recordingStartedAt: '2026-10-26T00:00:01.000Z',
   batchId: 'batch-1',
   sequenceStart: 1,
   sequenceEnd: 2,
